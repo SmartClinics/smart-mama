@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Smart Mama™ · Pregnancy Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f5f7fb;color:#1e2b3c;line-height:1.5;padding-bottom:30px}
+
+/* HEADER */
+.app-header{background:#1e3a5f;color:white;padding:16px 16px 14px;border-bottom-left-radius:20px;border-bottom-right-radius:20px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.app-header h1{font-size:1.8rem;font-weight:700;letter-spacing:-.5px}
+.app-header .sub{font-size:.78rem;opacity:.85;margin-top:3px}
+
+/* TABS */
+.nav-tabs{display:flex;overflow-x:auto;background:white;padding:8px 8px 0;margin:12px 12px 0;border-radius:30px;box-shadow:0 2px 8px rgba(0,0,0,.04);white-space:nowrap;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 16px;font-weight:500;font-size:.82rem;color:#5e6f7e;border-bottom:3px solid transparent;cursor:pointer;transition:all .15s;flex-shrink:0}
+.nav-tab.active{color:#1e3a5f;border-bottom-color:#1e3a5f;font-weight:700}
+
+/* CONTAINER */
+.container{max-width:500px;margin:0 auto;padding:16px 12px}
+
+/* CARDS */
+.card{background:white;border-radius:24px;padding:18px 16px;margin-bottom:16px;box-shadow:0 4px 12px rgba(0,0,0,.03);border:1px solid #eaedf2}
+.card-title{font-size:1.05rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:#1e3a5f}
+.card.green{background:#f0fdf4;border-color:#bbf7d0}
+.card.amber{background:#fffbeb;border-color:#fde68a}
+.card.danger{background:#fef2f2;border-left:5px solid #dc2626;border-radius:12px}
+.card.teal{background:#f0fdfa;border-color:#99f6e4}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-box{background:#f8fafc;padding:14px;border-radius:18px;text-align:center}
+.stat-number{font-size:2rem;font-weight:700;color:#1e3a5f;display:block}
+.stat-label{font-size:.72rem;color:#64748b;margin-top:2px}
+
+/* PROGRESS */
+.progress-bar{background:#e2e8f0;height:8px;border-radius:20px;margin:14px 0 5px}
+.progress-fill{background:linear-gradient(90deg,#1e3a5f,#3b82f6);height:8px;border-radius:20px;transition:width .5s}
+.progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:#94a3b8}
+
+/* FORM */
+.input-group{margin-bottom:14px}
+label{font-weight:600;font-size:.85rem;display:block;margin-bottom:5px;color:#374151}
+input,select{width:100%;padding:13px 15px;border:1.5px solid #dce3ec;border-radius:16px;font-size:.95rem;background:white;transition:border .15s;font-family:inherit}
+input:focus,select:focus{border-color:#1e3a5f;outline:none;box-shadow:0 0 0 3px rgba(30,58,95,.08)}
+
+/* BUTTONS */
+.btn{background:#1e3a5f;color:white;border:none;padding:15px 20px;border-radius:40px;font-weight:700;font-size:.95rem;width:100%;cursor:pointer;transition:.15s;font-family:inherit;text-align:center;display:block;text-decoration:none}
+.btn:hover{background:#152d4a;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-outline{background:white;color:#1e3a5f;border:2px solid #1e3a5f}
+.btn-outline:hover{background:#f0f4f8}
+.btn-wa{background:#25D366;margin-top:10px}
+.btn-wa:hover{background:#20b858}
+.btn-sm{padding:10px 16px;font-size:.85rem;width:auto;border-radius:30px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
+.tbl th,.tbl td{padding:9px 6px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:top}
+.tbl th{font-weight:700;color:#1e3a5f;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc}
+.tbl tr:last-child td{border-bottom:none}
+
+/* INSIGHT CARDS */
+.insight{background:#f8fafc;padding:12px 14px;border-radius:14px;margin-bottom:10px;border-left:4px solid #1e3a5f;font-size:.88rem}
+.insight.ok{border-left-color:#16a34a;background:#f0fdf4}
+.insight.warn{border-left-color:#d97706;background:#fffbeb}
+.insight.alert{border-left-color:#dc2626;background:#fef2f2}
+
+/* DANGER LIST */
+.danger-list li{font-size:.9rem;color:#7f1d1d;margin-left:18px;margin-top:6px;line-height:1.5}
+.danger-list li em{display:block;font-size:.82rem;color:#991b1b;font-style:italic;margin-top:2px}
+
+/* ANC POPUP */
+.popup-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}
+.popup-box{background:white;border-radius:20px;padding:22px;max-width:380px;width:100%;border-top:5px solid #1e3a5f}
+.popup-title{font-size:1rem;font-weight:700;color:#1e3a5f;margin-bottom:10px}
+.popup-body{font-size:.88rem;color:#374151;line-height:1.65;margin-bottom:16px}
+.popup-body em{display:block;color:#0f766e;font-style:italic;margin-top:5px;font-size:.82rem}
+.popup-close{width:100%;padding:12px;background:#1e3a5f;color:white;border:none;border-radius:30px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+
+/* WEEK CARD */
+.week-hero{background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);color:white;border-radius:20px;padding:20px;text-align:center;margin-bottom:16px}
+.week-num{font-size:3.5rem;font-weight:800;line-height:1;color:white}
+.week-tri{font-size:.75rem;opacity:.85;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.week-edd{font-size:.78rem;opacity:.8;margin-top:6px}
+
+/* BMI */
+.bmi-result{border-radius:14px;padding:12px;text-align:center;margin-top:10px;font-weight:700;font-size:.95rem}
+.bmi-ok{background:#f0fdf4;color:#166534}
+.bmi-warn{background:#fffbeb;color:#92400e}
+.bmi-bad{background:#fef2f2;color:#991b1b}
+
+/* CANVAS */
+canvas{width:100%;border-radius:10px;display:block}
+
+/* LOCK */
+.lock-card{background:#f8fafc;border-radius:20px;padding:24px;text-align:center;color:#475569;border:2px dashed #cbd5e1}
+.lock-card h3{color:#1e3a5f;margin-bottom:10px}
+.lock-card p{font-size:.88rem;margin-bottom:14px}
+
+/* AFFIRMATION */
+.affirm{background:linear-gradient(135deg,#fdf4ff,#f0f9ff);border-radius:16px;padding:16px;text-align:center;margin-bottom:16px;border:1px solid #e9d5ff}
+.affirm p{font-size:.95rem;font-style:italic;color:#1e3a5f;line-height:1.65}
+.affirm small{display:block;margin-top:6px;color:#0f766e;font-size:.82rem}
+
+/* GUIDELINES */
+.gl-link{display:flex;align-items:flex-start;gap:12px;text-decoration:none;color:#1e2b3c;padding:12px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:10px;background:white;transition:background .15s}
+.gl-link:hover{background:#f0f4f8}
+.gl-icon{width:38px;height:38px;border-radius:10px;background:#1e3a5f;color:white;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.gl-title{font-size:.88rem;font-weight:700;color:#1e3a5f;margin-bottom:2px}
+.gl-sub{font-size:.75rem;color:#64748b}
+
+/* KICK ROWS */
+.kick-row{display:grid;grid-template-columns:70px 1fr 1fr 1fr 28px;gap:4px;padding:6px 0;border-bottom:1px solid #f1f5f9;align-items:center}
+.kick-row input{padding:7px 8px;font-size:.82rem;border-radius:10px}
+.kick-del{background:none;border:none;color:#dc2626;font-size:1.1rem;cursor:pointer;padding:0 3px}
+.kick-head{display:grid;grid-template-columns:70px 1fr 1fr 1fr 28px;gap:4px;font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;padding:5px 0 3px;letter-spacing:.04em}
+
+/* BP ROWS */
+.bp-row{display:grid;grid-template-columns:60px 36px 66px 52px 1fr 26px;gap:3px;padding:5px 0;border-bottom:1px solid #f1f5f9;align-items:center}
+.bp-row input{padding:6px 7px;font-size:.8rem;border-radius:10px}
+.bp-del{background:none;border:none;color:#dc2626;font-size:1rem;cursor:pointer;padding:0 2px}
+.bp-head{display:grid;grid-template-columns:60px 36px 66px 52px 1fr 26px;gap:3px;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;padding:4px 0 3px;letter-spacing:.04em}
+
+/* SMALL NOTE */
+.note{font-size:.75rem;color:#94a3b8;margin-top:6px;line-height:1.5}
+
+/* FOOTER */
+.footer{text-align:center;font-size:.72rem;color:#94a3b8;padding:20px 16px 0}
+
+/* RESPONSIVE */
+@media(max-width:360px){.week-num{font-size:2.8rem}.nav-tab{padding:9px 12px;font-size:.78rem}}
+@media print{.nav-tabs,.btn,.popup-overlay{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- ANC POPUP -->
+<div id="ancPopup" class="popup-overlay" style="display:none">
+  <div class="popup-box">
+    <div class="popup-title" id="popTitle">📋 ANC Reminder</div>
+    <div class="popup-body" id="popBody"></div>
+    <button class="popup-close" onclick="closePopup()">OK, understood / Chabwino, ndamvetsa</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <h1>Smart Mama™</h1>
+  <div class="sub">Smart Clinics™ · Nursing & Midwifery · Kasungu, Malawi</div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" onclick="switchTab('home')">🏠 Home</div>
+  <div class="nav-tab" onclick="switchTab('profile')">👤 Profile</div>
+  <div class="nav-tab" onclick="switchTab('myweek')">📅 My Week</div>
+  <div class="nav-tab" onclick="switchTab('anc')">🏥 ANC</div>
+  <div class="nav-tab" onclick="switchTab('kicks')">👟 Kicks</div>
+  <div class="nav-tab" onclick="switchTab('bp')">📊 BP Log</div>
+  <div class="nav-tab" onclick="switchTab('danger')">🚨 Danger</div>
+  <div class="nav-tab" onclick="switchTab('insights')">✨ Insights</div>
+  <div class="nav-tab" onclick="switchTab('guidelines')">📖 Guidelines</div>
+  <div class="nav-tab" onclick="switchTab('nutrition')">🍽️ Nutrition</div>
+  <div class="nav-tab" onclick="switchTab('about')">👨‍⚕️ About</div>
+  <div class="nav-tab" onclick="switchTab('help')">❓ Help</div>
+</div>
+
+<div class="container" id="app"></div>
+
+<div class="footer">
+  Smart Mama™ · Smart Clinics™ · © 2026 Pempho Charles Shumba · Kasungu, Malawi<br>
+  <span>Sichikupambana uphungu wa zaumoyo. Pitani ku skelo nthawi zonse.</span>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════
+   DATA
+══════════════════════════════════ */
+var U={name:'',age:'',height:'',phone:'',location:'',support:'',facility:'',lmp:'',preWeight:''};
+var bpLog=[], kickLog=[], popShown={};
+
+function loadData(){
+  try{var s=localStorage.getItem('smProfile');if(s)U=JSON.parse(s);}catch(e){}
+  try{var b=localStorage.getItem('smBP');if(b)bpLog=JSON.parse(b);}catch(e){}
+  try{var k=localStorage.getItem('smKick');if(k)kickLog=JSON.parse(k);}catch(e){}
+  try{var p=localStorage.getItem('smPop');if(p)popShown=JSON.parse(p);}catch(e){}
+}
+function saveU(){localStorage.setItem('smProfile',JSON.stringify(U));}
+function saveBP(){localStorage.setItem('smBP',JSON.stringify(bpLog));}
+function saveKick(){localStorage.setItem('smKick',JSON.stringify(kickLog));}
+function savePop(){localStorage.setItem('smPop',JSON.stringify(popShown));}
+loadData();
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+function getWeek(){
+  if(!U.lmp)return 0;
+  var lmp=new Date(U.lmp);
+  if(isNaN(lmp))return 0;
+  var days=Math.floor((new Date()-lmp)/86400000);
+  return Math.max(0,Math.floor(days/7));
+}
+function getEDD(){
+  if(!U.lmp)return null;
+  var d=new Date(U.lmp);
+  if(isNaN(d))return null;
+  return new Date(d.getTime()+280*86400000);
+}
+function daysLeft(){
+  var e=getEDD();
+  if(!e)return '?';
+  return Math.max(0,Math.round((e-new Date())/86400000));
+}
+function fmtDate(d){
+  if(!d)return '';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+function calcBMI(){
+  if(!U.height||!U.preWeight)return null;
+  var h=parseFloat(U.height)/100;
+  return (parseFloat(U.preWeight)/(h*h)).toFixed(1);
+}
+
+/* ══════════════════════════════════
+   WEEKLY CLINICAL DATA
+══════════════════════════════════ */
+var W={
+  4:{b:'Poppy seed (0.36mm). Blastocyst implants in uterus. Placenta begins forming.',bch:'Kukula kwa mbewu ya papokha. Dzila ladzalika m\'chiberekero ndipo mwana wayamba kupangidwa komanso supa.',body:'Missed period, mild cramping, breast tenderness, fatigue. Implantation bleeding (light spotting is normal).',boch:'Simunasambe. M\'mimba kupotokola pang\'ono. Mawele akutupa. Kutopa. Kusamba modonthesa (kochepa n\'kobwino).',nut:'Start folic acid (5mg daily) + prenatal vitamins. Eat leafy greens, citrus fruits, beans, whole grains. Avoid alcohol (mowa, kachasu). Limit caffeine to 1 cup/day. Drink 8 glasses of water daily.',nutch:'Yambani kumwa Folic acid 5mg ndi mavitamini tsiku lililonse. Idyani zamasamba, zanyemba, m\'gaiwa ndi zipatso. Musamwe mowa. Imwani madzi makapu 8 patsiku.',act:'Book 1st ANC (skelo) before week 12. Avoid alcohol and smoking. Start prenatal vitamins. Tell your partner or support person.',actch:'Kayambeni skelo yanu mimba isanakwane mawiki 12. Pewani kumwa kusuta ndi mowa. Yambani mavitamini. Auzeni okondedwa anu.',af:'I am the beginning of something beautiful.',afch:'Ndine chiyambi cha chinthu chabwino.',sz:'Poppy seed',anc:'Book 1st skelo before week 12'},
+  8:{b:'Raspberry (1.6cm). Heartbeat strong on scan. All major organs forming. Tiny fingers visible.',bch:'Kukula kwa lezi. Mtima umagunda mwamphamvu pa scan. Ziwalo zonse zazikuru zikupanga. Zala zazing\'ono zikuwoneka.',body:'Breast tenderness peaks. Strong fatigue. Ligament pain. Nausea still present.',boch:'Kupweteka kwa mabere kukafika pamwamba. Kutopa kukula. Kupweteka kwa minofu.',nut:'Calcium: milk, sardines, soya, dark leafy greens. Aim 1,000mg daily.',nutch:'Calcium: mkaka, sardine, soya, masamba abiriwira. Yesani 1,000mg tsiku lililonse.',act:'First scan if possible. Keep all scan images and results safe.',actch:'Scan yoyamba ngati mungathe. Sungani zotsatira zonse ndi zithunzi za scan.',af:'My baby is growing beautifully inside me.',afch:'Mwana wanga akukula mosangalatsa mwa ine.',sz:'Raspberry',anc:'Book 1st skelo before week 12'},
+  12:{b:'Lime (5.4cm). Reflexes developing. Baby opens and closes fingers. Kidneys producing urine.',bch:'Kukula kwa ndimu. Mawonekedwe akupanga. Mwana angathe kutsegula ndi kutseka zala.',body:'Miscarriage risk drops significantly. Energy improving. Visible bump may begin.',boch:'Ngozi ya kutaya mimba ichepera kwambiri. Mphamvu ziyamba kubwera.',nut:'Continue prenatal vitamins and iron supplements every day.',nutch:'Pitirizani mankhwala a mimba ndi chitsulo tsiku lililonse.',act:'First trimester complete! Schedule anomaly scan for week 20.',actch:'Gawo loyamba lamalira! Konzekani scan yachiwiri ya sabata 20 ku skelo.',af:'I have made it through the first trimester. I am strong.',afch:'Ndimapereka gawo loyamba. Ndine wamphamvu.',sz:'Lime',anc:'1st skelo this week if not done'},
+  14:{b:'Lemon (8.7cm). Face muscles developing — baby can squint and frown. Roof of mouth complete.',bch:'Kukula kwa ndimu. Minyewa ya nkhope ikukula, mwana angathe kusuntha. Denga la pakamwa lamaliza.',body:'Energy returning. Waist expanding. Breast tenderness decreasing. Round ligament pain may begin.',boch:'Mphamvu zikubwerera. Chiuno chikukulirakulira. Kupweteka kwa mabere kukuchepera. Minyolo ya buto ingayambe.',nut:'Increase calcium: milk, sardines, soya, leafy greens. Aim for 1,000mg/day.',nutch:'Onjezani calcium: mkaka, sardine, soya, masamba. Yesani 1,000mg tsiku lililonse.',act:'Start gentle pregnancy exercise if cleared by your nurse — walking is ideal. Continue prenatal vitamins and iron.',actch:'Yambani mafizo ofewera ngati mwavomerezedwa ndi namwino — kuyenda. Pitirizani mankhwala a mimba ndi chitsulo.',af:'My body is changing and growing stronger every day.',afch:'Thupi langa likusintha ndikukulirakulira mphamvu tsiku lililonse.',sz:'Lemon',anc:'No scheduled visit unless concerns — continue prenatal vitamins'},
+  15:{b:'Apple (10cm). Baby can sense light. Bones hardening. Skin thin and transparent.',bch:'Kukula kwa apulo. Mwana atha kumva kuwala. Mafupa akumalizika. Khungu ndi loyera lozongozera.',body:'Bump may become visible. Some women notice skin darkening (linea nigra). Nasal congestion common.',boch:'Mimba ingawonekere. Ena amawona khungu kuda (mzere wakuda). Zinfine ndi zachizaka.',nut:'Iron-rich foods: beans, liver (once a week), red meat, spinach. Pair with vitamin C for better absorption.',nutch:'Chakudya cha chitsulo: nyemba, chiwindi (kamodzi pa sabata), nyama, bonongwe. Kazidyeni ndi vitamin C.',act:'Report any unusual discharge, itching, or pain. Talk to your baby — they can begin sensing vibrations and sound.',actch:'Longosolani kutuluka kwachikazi chonyansa, kapena kupweteka ndi kuyabwa. Lankhulani ndi mwana wanu — amatha kumva mawu.',af:'I am growing a little wonder inside me.',afch:'Ndikukuza chozizwitsa m\'kati mwa ine.',sz:'Apple',anc:'Report any unusual discharge, itching, or pain to your nurse'},
+  16:{b:'Avocado (11.6cm, ~100g). Eyes move behind closed lids. Gender visible on scan. Grasping reflex present.',bch:'Kukula kwa avocado. Maso akusuntha. Mtundu wa mwana uonekera pa scan.',body:'"Quickening" (kuphwisa) — first flutters possible. Increased appetite. Sleep on left side.',boch:'Mungamve "kuphwisa" — kusuntha koyamba kwa mwana. Kumva njala. Gonani mbali cha m\'manzele.',nut:'Omega-3 for brain development: fish (chambo, usipa), groundnuts (nzama, mtedza). Eat fish twice weekly.',nutch:'Omega-3 pa kukula kwa ubongo: nsomba (chambo, usipa), nzama ndi mtedza. Dyani nsomba kawiri pa sabata.',act:'Note date of first movement. Discuss anomaly scan for week 20 with your Nzamba. Sleep on left side for blood flow.',actch:'Lembanichi tsiku limene mwamva mwana akusuntha koyamba. Kambiranani za scan ya week 20 ndi Nzamba.',af:'I felt you move. You are real and you are mine.',afch:'Ndakumva ukusuntha. Uri weniweni ndipo ndiwe wanga.',sz:'Avocado',anc:'2nd skelo + anomaly scan at week 20 — discuss now with your nurse'},
+  17:{b:'Pear (13cm, ~140g). Baby accumulating fat. Cartilage becoming bone. Umbilical cord thickening.',bch:'Kukula kwa mpepala. Mwana akusunga mafuta. Mafupa akukhala olimba. Nzamba ya mwana ikukulirakulira.',body:'Weight gain noticeable. Stretch marks may appear. Mild backache normal. Gums may bleed — keep brushing.',boch:'Kulemera kukuoneka. Anakanthembele akuwoneka. Kuwawa m\'msana kochepa. Nkhama zikhoza kutuluka magazi — pitirizani kusuka mano.',nut:'Zinc for growth: pumpkin seeds, beef, chickpeas, eggs.',nutch:'Zinc wa kukula: nthanga za maungu, nyama, nandolo, mazira.',act:'Discuss with your nurse if you feel no movement yet — some mothers feel first movement at 18–20 weeks.',actch:'Kambiranani ndi wothandizira ngati simunamve mwana akusuntha. Ena amakhuta kuyamba pa mawiki 18–20.',af:'Every week I grow stronger and more ready for you.',afch:'Sabata iliyonse ndikukulirakulira mphamvu ndikusongezera kukonzeka.',sz:'Pear',anc:'2nd skelo + anomaly scan at week 20 — book if not done'},
+  20:{b:'Banana (16.5cm, ~300g). HALFWAY! All structures visible. Baby swallowing amniotic fluid.',bch:'PAKATI PA MIMBA! Zinthu zonse zazikulu zingawonekere pa scan. Mwana akumeza madzi a mimba.',body:'Uterus at belly button (mchombo). Kicks stronger. Braxton Hicks may begin.',boch:'Chiberekero chili pamchombo. Mwana akugunda kawirikawiri. Zizindikiro za Braxton Hicks ziyamba.',nut:'Iron + vitamin C together. Beans or meat with orange juice for better absorption.',nutch:'Chitsulo ndi vitamin C pamodzi. Dyani nyama kapena nyemba ndi mzati kuti chitsulo chimesedwe bwino.',act:'ANOMALY SCAN THIS WEEK — do not miss it! Report results to namwino. Keep scan image.',actch:'SCAN YACHIWIRI SABATA INO — musasiye! Longosolani zotsatira kwa namwino. Sungani chithunzi cha scan.',af:'My baby is halfway to meeting the world.',afch:'Mwana wanga ali pakati pa kukumana ndi dziko.',sz:'Banana',anc:'2nd skelo + anomaly scan — THIS WEEK'},
+  24:{b:'Ear of corn (30cm, ~600g). VIABILITY reached — baby can survive outside womb with medical help.',bch:'Kukula kwa chimanga. MWANA ANGATHE KUKHALA KUNJA KWACHIBELEKERO ndi thandizo la chipatala.',body:'Start daily kick counting. Glucose test may be ordered. Backache and leg cramps possible.',boch:'Yambani kuwerenga kugunda tsiku lililonse. Mayeso a shuga. Nsana wayamba kuwawa.',nut:'Extra 200 cal/day. Focus on protein, iron, calcium, omega-3.',nutch:'Onjezani 200 ma calories tsiku lililonse. Fokotsani pa protein, chitsulo, calcium, omega-3.',act:'Count kicks: 10 movements in 2 hours. Record every day in Kicks tab.',actch:'Yambani kuwerenga kugunda: kugunda ka 10 m\'maola 2. Lembanichi pa tab ya Kuwerenga Kugunda tsiku lililonse.',af:'My baby is strong. We are doing this together.',afch:'Mwana wanga ali ndi mphamvu. Tikuchita izi pamodzi.',sz:'Ear of corn',anc:'3rd skelo at week 26'},
+  28:{b:'Eggplant (37.6cm, ~1kg). Eyes open and close. Rapid brain development. Baby responds to light.',bch:'Kukula kwa biringanya. Maso akutsegula ndi kutseka. Ubongo ukukula mwachangu. Mwana akuyamba kutsatila kuwala.',body:'Third trimester begins. Breathlessness. Chinena chikulemela. Stretch marks increasing.',boch:'Gawo lachitatu layamba. Kupuma n\'kovuta. Chinena chikulemela. Zizindikiro za mimba zikuchuluka.',nut:'DHA: fish twice weekly. Calcium 3x daily. Extra 200-300 cal/day.',nutch:'DHA yokukula mapapu: nsomba kawiri pa sabata. Calcium katatu pa tsiku. Onjezani 200-300 calories.',act:'ANC (skelo) + growth scan this week. Daily kick counting. Anti-D if Rh negative.',actch:'Pitani ku skelo ndi scan ya kukula sabata ino. Yambani kuwerenga kugunda. Jakisoni la Anti-D ngati Rh-negative.',af:'I am in the final season. Every day counts now.',afch:'Ndili m\'nyengo yomaliza. Tsiku lililonse liri ndi nthawi yake tsopano.',sz:'Eggplant',anc:'4th skelo + growth scan — THIS WEEK'},
+  32:{b:'Squash (42.4cm, ~1.7kg). Practising breathing. Toenails grown. Skeleton nearly complete.',bch:'Kukula kwa squash. Akuphunzira kupuma. Zikhadabo za m\'mapazi zamela. Mafupa akupita komalizika.',body:'Chikwama must be packed NOW. Nkhomo la chiberekero ripening. Chinena chimalemela.',boch:'Chikwama cha kuchipatala chikuyenera kukhala ndi zonse zofunikila TSOPANO. Nkhomo la chiberekero layamba kupyapyala. Chinena chimalemela.',nut:'Iron 3x daily. Small frequent meals (pang\'ono pang\'ono). Avoid spicy food.',nutch:'Chitsulo katatu pa tsiku. Dyani pang\'ono pang\'ono mwapafupipafupi kuchepetsa kuotcha pamtima.',act:'Hospital bag (chikwama) fully packed this week. Discuss birth preferences with Nzamba.',actch:'Chikwama cha kuchipatala chikuyenera kukhala ndi zonse sabata ino. Kambiranani za kubeleka ndi Nzamba.',af:'I am preparing for the greatest moment of my life.',afch:'Ndikukonzekera kwa nthawi yayikulu kwambiri ya moyo wanga.',sz:'Squash',anc:'5th skelo — THIS WEEK'},
+  36:{b:'Papaya (47.4cm, ~2.6kg). Dropping into pelvis (chinena). Shedding vernix.',bch:'Kukula kwa papaya. Mwana watsika m\'chinena. Akunthula vernix.',body:'Weekly skelo checks begin. Easier breathing. Chinena pressure increases. Frequent urination.',boch:'Kupimidwa pa sabata iliyonse kuyamba. Kupuma mosavuta. Kutsindika kwachuluka pa chinena. Kukoza pafupipafupi.',nut:'Light meals. Avoid heavy meals. Stay well hydrated.',nutch:'Zakudya zobereka. Pewani kudya zambiri pazochuluka. Khalani ndi madzi ochuluka.',act:'Finalise chiganizo cha kubeleka with Nzamba. Know 5-1-1 rule. Do practice run to hospital.',actch:'Malizerani chiganizo cha kubeleka ndi Nzamba sabata ino. Dziwani dongosolo la 5-1-1. Chitani masewela ku chipatala.',af:'My baby is almost ready. So am I.',afch:'Mwana wanga apita pafupi kukonzeka. Inenso ndakonzeka.',sz:'Papaya',anc:'6th skelo — weekly checks begin'},
+  40:{b:'~51cm, ~3.4kg. Full term. Fully ready to be born.',bch:'~51cm, ~3.4kg. Fulterm. Wokonzeka bwino kubeleka. Ubongo ukupitilizabe kukula.',body:'Kubeleka (labour) any day. Only 5% born exactly on due date. Stay rested.',boch:'Matenda atha kuyamba tsiku lililonse. Mwana 5% basi amabadwa pa tsiku loyembekezedwa. Upezeni mtima ndipo pumulani.',nut:'Light meals only. Rest. Stay hydrated. Eat energy foods.',nutch:'Dyani pang\'ono pang\'ono basi. Phumulani mwamkaka. Khalani ndi madzi ochuluka.',act:'5-1-1 rule: contractions every 5 min, 1 min long, for 1 hour → hospital now!',actch:'Dongosolo la 5-1-1: mimba imakunga mphindi 5, kulimba kwa mphindi 1, kwa ola 1 → pitani ku chipatala tsopano!',af:'I have carried this life with love. I am ready. I trust my body.',afch:'Ndanyamula mwana uyu ndi chikondi. Ndine wokonzeka. Thupi langa lidziwa zochita.',sz:'Full term baby',anc:'8th skelo — discuss induction if needed'}
+};
+
+var ANC_REMINDERS={
+  10:{title:'📋 ANC Visit Coming Up!',en:'Your 1st ANC visit is due before Week 12. Book it this week if not done.',ch:'Ulendo wanu woyamba wa ku skelo uyenera asanapite Sabata 12. Konzekani sabata ino ngati simunakonzeke.'},
+  18:{title:'📋 Week 20 Anomaly Scan Due',en:'Your 2nd ANC visit and anomaly scan is due at Week 20. Book now.',ch:'Ulendo wanu wachiwiri wa ku skelo ndi scan yachiwiri iyenera pa Sabata 20. Konzekani tsopano.'},
+  24:{title:'📋 ANC Reminder — Week 26',en:'Your 3rd ANC is due at Week 26. Includes tetanus injection and iron review.',ch:'Ulendo wanu wachitatu wa ku skelo uyenera pa Sabata 26. Uwu ndi wa katemera wa kafumbata ndi kuwunika chitsulo.'},
+  28:{title:'📋 ANC + Growth Scan — This Week!',en:'4th ANC + growth scan due THIS WEEK at Week 28. Start daily kick counting today.',ch:'Ulendo wanu wachinayi wa ku skelo ndi scan ya kukula uyenera SABATA INO. Yambani kuwerenga kugunda tsiku lililonse kuchokera lero.'},
+  32:{title:'📋 ANC Reminder — Week 34',en:'5th ANC due at Week 34. Glucose screen and BP review.',ch:'Ulendo wanu wachisanu wa ku skelo uyenera pa Sabata 34. Kuyeza shuga ndi kupima kuthamanga kwa magazi.'},
+  34:{title:'📋 Pack Your Chikwama Now!',en:'Hospital bag (chikwama) should be fully packed by Week 36. Start this week.',ch:'Chikwama chanu cha kuchipatala chikuyenera kukhala ndi zonse zofunikila kwa nthawi ya Sabata 36. Yambani sabata ino.'},
+  35:{title:'📋 6th ANC — Week 36',en:'6th ANC at Week 36. Birth plan (chiganizo cha kubeleka) discussion and baby engagement check.',ch:'Ulendo wanu wachisanu ndi chimodzi wa ku skelo uyenera pa Sabata 36. Kukambirana za chiganizo cha kubeleka.'},
+  37:{title:'📋 7th ANC — Week 38',en:'7th ANC at Week 38. Final checks and hospital bag review.',ch:'Ulendo wanu wachisanu ndi chiwiri wa ku skelo uyenera pa Sabata 38. Kupima komaliza ndi kuwona zoyenela kutenga kuchipatala.'},
+  39:{title:'📋 8th ANC — Due Date Approaching',en:'8th ANC at Week 40. Kubeleka could begin any day — know your 5-1-1 signs.',ch:'Ulendo wanu wa 8 wa ku skelo uyenera pa Sabata 40. Kubeleka kungathe kuyamba tsiku lililonse — dziwani zizindikiro za 5-1-1.'}
+};
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+function getW(n){var ks=Object.keys(W).map(Number).sort(function(a,b){return a-b});var b=ks[0];for(var i=0;i<ks.length;i++){if(ks[i]<=n)b=ks[i];}return W[b];}
+function getTri(n){
+  if(n<=13)return{en:'1st Trimester',ch:'Gawo Loyamba'};
+  if(n<=27)return{en:'2nd Trimester',ch:'Gawo Lachiwiri'};
+  return{en:'3rd Trimester',ch:'Gawo Lachitatu'};
+}
+
+/* ══════════════════════════════════
+   POPUP
+══════════════════════════════════ */
+function showPopup(title,en,ch){
+  document.getElementById('popTitle').textContent=title;
+  document.getElementById('popBody').innerHTML=en+'<em>'+ch+'</em>';
+  document.getElementById('ancPopup').style.display='flex';
+}
+function closePopup(){document.getElementById('ancPopup').style.display='none';}
+
+function checkANCReminder(w){
+  var r=ANC_REMINDERS[w];
+  if(r&&!popShown[w]){
+    popShown[w]=true;savePop();
+    setTimeout(function(){showPopup(r.title,r.en,r.ch);},700);
+  }
+}
+
+/* ══════════════════════════════════
+   TAB SYSTEM
+══════════════════════════════════ */
+var currentTab='home';
+function switchTab(id){
+  currentTab=id;
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  var tabs=document.querySelectorAll('.nav-tab');
+  var order=['home','profile','myweek','anc','kicks','bp','danger','insights','guidelines','nutrition','about','help'];
+  var idx=order.indexOf(id);
+  if(idx>=0)tabs[idx].classList.add('active');
+  renderTab(id);
+  window.scrollTo(0,0);
+}
+function renderTab(id){
+  var fn={home:renderHome,profile:renderProfile,myweek:renderMyWeek,anc:renderANC,kicks:renderKicks,bp:renderBP,danger:renderDanger,insights:renderInsights,guidelines:renderGuidelines,nutrition:renderNutrition,about:renderAbout,help:renderHelp};
+  if(fn[id])fn[id]();
+}
+
+/* ══════════════════════════════════
+   HOME
+══════════════════════════════════ */
+function renderHome(){
+  var w=getWeek(),e=getEDD(),dl=daysLeft();
+  var pct=w>0?Math.min(100,Math.round((w/40)*100)):0;
+  var d=w>0?getW(w):null;
+  var tri=w>0?getTri(w):null;
+
+  var html='';
+
+  /* Welcome hero */
+  if(w>0){
+    html+=`<div class="week-hero">
+      <div class="week-tri">${tri.en} · ${tri.ch}</div>
+      <div class="week-num">Week ${w}</div>
+      <div style="font-size:.85rem;opacity:.9;margin-top:4px">${U.name?'Hi '+U.name.split(' ')[0]+'! ':''}Baby size: <strong>${d.sz}</strong></div>
+      ${e?'<div class="week-edd">EDD: '+fmtDate(e)+'</div>':''}
+    </div>
+    <div class="grid-2">
+      <div class="stat-box"><span class="stat-number">${dl}</span><span class="stat-label">Days to EDD</span></div>
+      <div class="stat-box"><span class="stat-number">${pct}%</span><span class="stat-label">Pregnancy complete</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label"><span>Week 4</span><span>Week 40</span></div>`;
+  } else {
+    html+=`<div class="card">
+      <div class="card-title">👋 Welcome to Smart Mama™</div>
+      <p style="font-size:.9rem;color:#475569">Set up your profile with your LMP date to see your personalised pregnancy plan.</p>
+      <p style="font-size:.82rem;color:#0f766e;margin-top:6px;font-style:italic">Konzekani mbiri yanu ndi tsiku la mwezi womaliza kusamba kuti muwone ndondomeko yanu.</p>
+      <button class="btn" style="margin-top:14px" onclick="switchTab('profile')">Set Up My Profile →</button>
+    </div>`;
+  }
+
+  /* Quick insight */
+  if(w>0&&d){
+    html+=`<div class="card">
+      <div class="card-title">🧠 This Week</div>
+      <p style="font-size:.9rem"><strong>Baby:</strong> ${d.b}</p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:4px">${d.bch}</p>
+      <p style="font-size:.9rem;margin-top:10px"><strong>Action:</strong> ${d.act}</p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:4px">${d.actch}</p>
+      <button class="btn btn-outline btn-sm" style="margin-top:12px;width:auto" onclick="switchTab('myweek')">Full week details →</button>
+    </div>`;
+  }
+
+  /* BP alert */
+  if(bpLog.length>0){
+    var last=bpLog[bpLog.length-1];
+    var sys=parseInt(last.systolic),dia=parseInt(last.diastolic);
+    if(sys>=140||dia>=90){
+      html+=`<div class="card danger">
+        <div class="card-title" style="color:#dc2626">⚠️ High BP Alert!</div>
+        <p style="font-size:.9rem">Your last BP was ${sys}/${dia} mmHg. This is above the safe range. <strong>Visit your clinic within 24 hours.</strong></p>
+        <p style="font-size:.82rem;color:#991b1b;font-style:italic;margin-top:5px">Kuthamanga kwa magazi kwanu kwapita pamwamba. Pitani ku chipatala mkati mwa maola 24.</p>
+      </div>`;
+    }
+  }
+
+  /* WhatsApp registration */
+  html+=`<div class="card teal">
+    <div class="card-title">💬 Get Weekly Tips Free</div>
+    <p style="font-size:.88rem">Receive pregnancy tips on WhatsApp every week from Smart Clinics™ Nurse Midwife.</p>
+    <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-top:4px">Landirani matolamatolero a mimba pa WhatsApp sabata iliyonse kuchokera kwa Nzamba wa Smart Clinics™.</p>
+    <a href="https://wa.me/265997493786?text=Hi, I want to register for Smart Mama weekly tips" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none;margin-top:12px">💬 Register on WhatsApp / Lembani pa WhatsApp</a>
+  </div>`;
+
+  /* Affirmation */
+  if(w>0&&d){
+    html+=`<div class="affirm">
+      <p>"${d.af}"</p>
+      <small>${d.afch}</small>
+    </div>`;
+  }
+
+  document.getElementById('app').innerHTML=html;
+  if(w>0)checkANCReminder(w);
+}
+
+/* ══════════════════════════════════
+   PROFILE
+══════════════════════════════════ */
+function renderProfile(){
+  document.getElementById('app').innerHTML=`
+    <div class="card">
+      <div class="card-title">👤 Your Details / Zambiri Zanu</div>
+      <div class="input-group"><label>Full name / Dzina Lanu Lonse *</label><input id="pName" value="${U.name||''}" placeholder="e.g. Alinafe Banda"></div>
+      <div class="input-group"><label>Age / Zaka Zanu *</label><input id="pAge" type="number" value="${U.age||''}" placeholder="24" min="14" max="55"></div>
+      <div class="input-group"><label>Height (cm) / Kutalika — for BMI</label><input id="pHeight" type="number" value="${U.height||''}" placeholder="162"></div>
+      <div class="input-group"><label>Phone / Nambala ya Foni</label><input id="pPhone" type="tel" value="${U.phone||''}" placeholder="+265 991 234 567"></div>
+      <div class="input-group"><label>Location / Malo Okhala</label><input id="pLoc" value="${U.location||''}" placeholder="Kasungu, Malawi"></div>
+      <div class="input-group"><label>Support person / Wokuthandizira</label><input id="pSupport" value="${U.support||''}" placeholder="Partner, mother, friend"></div>
+      <div class="input-group"><label>Health facility / Chipatala Chanu</label><input id="pFac" value="${U.facility||''}" placeholder="Kasungu District Hospital"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🤰 Pregnancy Details / Zambiri za Mimba</div>
+      <div class="input-group"><label>Last Menstrual Period (LMP) / Tsiku lomaliza kusamba *</label><input id="pLMP" type="date" value="${U.lmp||''}"></div>
+      <div class="input-group"><label>Pre-pregnancy weight (kg) / Kulemera isanakhale mimba</label><input id="pPreWt" type="number" step="0.1" value="${U.preWeight||''}" placeholder="62"></div>
+      <button class="btn" id="saveBtn">💾 Save & Open My Plan / Sunga ndikutsegula dongosolo langa</button>
+      <p class="note" style="margin-top:10px">* Required for due date calculation. / *Zofunikira kucheza tsiku lobadwa.</p>
+    </div>
+  `;
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    U.name=document.getElementById('pName').value.trim();
+    U.age=document.getElementById('pAge').value;
+    U.height=document.getElementById('pHeight').value;
+    U.phone=document.getElementById('pPhone').value;
+    U.location=document.getElementById('pLoc').value;
+    U.support=document.getElementById('pSupport').value;
+    U.facility=document.getElementById('pFac').value;
+    U.lmp=document.getElementById('pLMP').value;
+    U.preWeight=document.getElementById('pPreWt').value;
+    if(!U.name){alert('Please enter your name / Lemberani dzina lanu');return;}
+    if(!U.lmp){alert('Please enter your LMP date / Lemberani tsiku la mwezi womaliza');return;}
+    saveU();
+    alert('Saved! / Zasungidwa!');
+    switchTab('home');
+  });
+}
+
+/* ══════════════════════════════════
+   MY WEEK
+══════════════════════════════════ */
+function renderMyWeek(){
+  var w=getWeek();
+  if(!w){
+    document.getElementById('app').innerHTML=`<div class="card"><div class="card-title">📅 My Week</div><p>Set up your profile first.</p><p class="note">Konzekani mbiri yanu poyamba kuti muwone ndondomeko yanu.</p><button class="btn" style="margin-top:12px" onclick="switchTab('profile')">Set Up Profile →</button></div>`;
+    return;
+  }
+  var d=getW(w),tri=getTri(w);
+  var keys=Object.keys(W).map(Number).sort(function(a,b){return a-b});
+  var shown=keys[0];for(var i=0;i<keys.length;i++){if(keys[i]<=w)shown=keys[i];}
+  var nextKey=keys[0];for(var j=0;j<keys.length;j++){if(keys[j]>w){nextKey=keys[j];break;}}
+  var mNote=(shown<w)?`<p class="note" style="margin-top:8px">Showing milestone content for week ${shown}. Content updates at week ${nextKey}.</p>`:'';
+
+  document.getElementById('app').innerHTML=`
+    <div class="week-hero">
+      <div class="week-tri">${tri.en} · ${tri.ch}</div>
+      <div class="week-num">${w}</div>
+      <div style="font-size:.82rem;opacity:.85;margin-top:4px">Baby size: <strong>${d.sz}</strong></div>
+      ${mNote}
+    </div>
+    <div class="card">
+      <div class="card-title">👶 Baby this week / Mwana sabata ino</div>
+      <p style="font-size:.9rem">${d.b}</p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:6px">${d.bch}</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🤰 Your body / Thupi lanu</div>
+      <p style="font-size:.9rem">${d.body}</p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:6px">${d.boch}</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🍽️ Nutrition / Zakudya</div>
+      <div class="insight ok">${d.nut}</div>
+      <div class="insight ok" style="margin-top:8px;font-style:italic">${d.nutch}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">✅ Action this week / Zochita sabata ino</div>
+      <div class="insight">${d.act}</div>
+      <div class="insight" style="margin-top:8px;font-style:italic">${d.actch}</div>
+    </div>
+    <div class="card amber">
+      <div class="card-title">📋 ANC Reminder</div>
+      <p style="font-size:.9rem">${d.anc}</p>
+    </div>
+    <div class="affirm">
+      <p>"${d.af}"</p>
+      <small>${d.afch}</small>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <button class="btn btn-outline" style="flex:1" onclick="changeWeek(-1)">← Previous week</button>
+      <button class="btn" style="flex:1" onclick="changeWeek(1)">Next week →</button>
+    </div>
+    <a href="https://wa.me/265997493786" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none">💬 WhatsApp Smart Clinics™ for support</a>
+  `;
+}
+
+function changeWeek(d){
+  var newW=Math.min(40,Math.max(4,getWeek()+d));
+  /* temporarily override via a fake offset stored in a temp var */
+  /* We adjust the LMP to simulate navigation */
+  if(!U.lmp)return;
+  var lmp=new Date(U.lmp);
+  lmp.setDate(lmp.getDate()-(d*7));
+  U._tempLmp=U.lmp;
+  U.lmp=lmp.toISOString().split('T')[0];
+  renderMyWeek();
+  /* restore after render */
+  if(U._tempLmp){U.lmp=U._tempLmp;delete U._tempLmp;}
+}
+
+/* ══════════════════════════════════
+   ANC
+══════════════════════════════════ */
+function renderANC(){
+  document.getElementById('app').innerHTML=`
+    <div class="card">
+      <div class="card-title">🏥 ANC Visit Schedule / Ndondomeko ya zochita ku chipatala</div>
+      <p class="note" style="margin-bottom:10px">Malawi imalangiza kupita ku skelo kosachepera ka 8. Nthawi zonse tengani buku lanu la zaumoyo.</p>
+      <table class="tbl">
+        <tr><th>Visit</th><th>Week</th><th>What happens / Zimachitika</th></tr>
+        <tr><td>1st</td><td>&lt;12</td><td>History, blood &amp; urine, HIV/syphilis<br><em style="color:#0f766e;font-size:.78rem">Mbiri yaumoyo, magazi ndi mkodzo, keyezetsa HIV/syphilis</em></td></tr>
+        <tr><td>2nd</td><td>20</td><td>BP, heartbeat, anomaly scan<br><em style="color:#0f766e;font-size:.78rem">Kupima kuthamanga kwa magazi, kugunda kwa mtima, scan yachiwiri</em></td></tr>
+        <tr><td>3rd</td><td>26</td><td>Tetanus, iron, nutrition review<br><em style="color:#0f766e;font-size:.78rem">Katemera wa kafumbata, mankhwala oonjezela magazi, kulimbikitsidwa za chakudya choyenela</em></td></tr>
+        <tr><td>4th</td><td>30</td><td>Fundal height, baby position<br><em style="color:#0f766e;font-size:.78rem">Kutalika kwa chiberekero, mmene mwana wakhalila</em></td></tr>
+        <tr><td>5th</td><td>34</td><td>Glucose screen, BP review<br><em style="color:#0f766e;font-size:.78rem">Kuyeza shuga, kupima kuthamanga kwa magazi</em></td></tr>
+        <tr><td>6th</td><td>36</td><td>Birth plan, baby engagement<br><em style="color:#0f766e;font-size:.78rem">Kukonzekela kubeleka, mmene mwana alili</em></td></tr>
+        <tr><td>7th</td><td>38</td><td>Final checks, bag review<br><em style="color:#0f766e;font-size:.78rem">Kupima komaliza, kuwona zoyenela kutenga kuchipatala</em></td></tr>
+        <tr><td>8th</td><td>40</td><td>Due date assessment, induction if needed<br><em style="color:#0f766e;font-size:.78rem">Kuwunika tsiku lobadwa, kuganiza za kuyambitsa matenda ngati nkoyenela</em></td></tr>
+      </table>
+    </div>
+    <div class="card green">
+      <div class="card-title">🎒 What to bring / Zinthu Zobwera Nazo</div>
+      <p style="font-size:.88rem;line-height:1.9">
+        ✔ Health Passport / <em style="color:#166534">Buku la Zaumoyo</em><br>
+        ✔ National ID / <em style="color:#166534">Kadi ya Dziko</em><br>
+        ✔ This tracker / <em style="color:#166534">Ndondomeko iyi</em><br>
+        ✔ Previous scan images / <em style="color:#166534">Zithunzi za scan zapita</em><br>
+        ✔ Money for transport / <em style="color:#166534">Ndalama za mayendedwe</em><br>
+        ✔ Water and food / <em style="color:#166534">Madzi ndi chakudya</em>
+      </p>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════
+   KICKS
+══════════════════════════════════ */
+function renderKicks(){
+  var html=`
+    <div class="card">
+      <div class="card-title">👟 Daily Kick Counter / Kuwerenga kugunda tsiku lililonse</div>
+      <p style="font-size:.88rem">Use from Week 28. Count 10 movements per session.</p>
+      <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-top:3px;margin-bottom:12px">Gwiritsani ntchito kuchokera Sabata 28. Werenganiji kugunda ka 10 pa nthawi imodzi.</p>
+      <div class="kick-head"><div>Date/Tsiku</div><div>Morning/Mmawa</div><div>Afternoon/Masana</div><div>Evening/Madzulo</div><div></div></div>
+      <div id="kickRows"></div>
+      <button class="btn btn-outline" style="margin-top:12px" onclick="addKickRow()">+ Add row / Onjezani mzere</button>
+    </div>
+    <div class="card danger">
+      <div class="card-title" style="color:#dc2626">🚨 Fewer than 10 in 2 hours? / Kugunda kochepa kuposa 10 m'maola awiri?</div>
+      <p style="font-size:.9rem;color:#7f1d1d">Go to the nearest health facility immediately. Do not wait.<br><em>Pitani kuchipatala choyandikira nthawi yomweyo. Musadikile.</em></p>
+      <a href="tel:54747" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none;margin-top:10px">📞 Call Health Helpline: 54747 (free / aulere)</a>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+  renderKickTable();
+}
+function renderKickTable(){
+  var c=document.getElementById('kickRows');
+  if(!c)return;
+  c.innerHTML=kickLog.map(function(k,i){
+    return `<div class="kick-row">
+      <input type="date" value="${k.date||''}" onchange="kickLog[${i}].date=this.value;saveKick()">
+      <input type="time" value="${k.morning||''}" placeholder="HH:MM" onchange="kickLog[${i}].morning=this.value;saveKick()">
+      <input type="time" value="${k.afternoon||''}" placeholder="HH:MM" onchange="kickLog[${i}].afternoon=this.value;saveKick()">
+      <input type="time" value="${k.evening||''}" placeholder="HH:MM" onchange="kickLog[${i}].evening=this.value;saveKick()">
+      <button class="kick-del" onclick="kickLog.splice(${i},1);saveKick();renderKicks()">×</button>
+    </div>`;
+  }).join('');
+}
+function addKickRow(){
+  var today=new Date().toISOString().split('T')[0];
+  kickLog.push({date:today,morning:'',afternoon:'',evening:''});
+  saveKick();renderKicks();
+}
+
+/* ══════════════════════════════════
+   BP LOG
+══════════════════════════════════ */
+function renderBP(){
+  /* BMI section */
+  var bmiHtml='';
+  var bmi=calcBMI();
+  if(bmi){
+    var b=parseFloat(bmi),cat,cls,advice,advch;
+    if(b<18.5){cat='Underweight / Wokonda';cls='bmi-warn';advice='You may need extra nutritional support. Discuss with your Nzamba.';advch='Mungafunikile chithandizo cha chakudya chowonjezela pa mimba yanu. Kambiranikani ndi namwino wanu.';}
+    else if(b<25){cat='Normal / Bwino';cls='bmi-ok';advice='Your pre-pregnancy BMI is in the healthy range. Continue eating well.';advch='BMI yanu mulibe mimba ili m\'dera labwino. Pitirizani kudya bwino ndi kupita ku skelo.';}
+    else if(b<30){cat='Overweight / Wochulutsa';cls='bmi-warn';advice='Monitor weight gain carefully. Aim for 7-11 kg total. Discuss with Nzamba.';advch='Onani kulemera mwachidwi nthawi yoyembekezela. Yesani kulemera 7-11 kg kamodzi konse. Kambiranikani ndi namwino wanu.';}
+    else{cat='Obese / Wochulutsa kwambiri';cls='bmi-bad';advice='Higher risk pregnancy. Attend all ANC visits. Nzamba will monitor closely.';advch='Mimba ya chiopsezo chachikulu. Pitani ku skelo zonse. Namwino wanu akuonani mwachidwi.';}
+    bmiHtml=`<div class="card">
+      <div class="card-title">⚖️ BMI Calculator</div>
+      <p class="note" style="margin-bottom:8px">Based on pre-pregnancy weight ${U.preWeight}kg and height ${U.height}cm / Lowetsani kulemera kwanu mulibe mimba kuti chiyeze Body Mass Index yanu.</p>
+      <div class="bmi-result ${cls}">BMI: ${bmi} — ${cat}<div style="font-size:.8rem;font-weight:400;margin-top:5px;line-height:1.5">${advice}<br><em>${advch}</em></div></div>
+    </div>`;
+  } else {
+    bmiHtml=`<div class="card"><div class="card-title">⚖️ BMI Calculator</div><p style="font-size:.88rem">Add your height and pre-pregnancy weight in Profile to calculate BMI.</p></div>`;
+  }
+
+  var html=bmiHtml+`
+    <div class="card">
+      <div class="card-title">❤️ BP & Weight Log / Ndondomeko ya kupima magazi ndi kulemera</div>
+      <p style="font-size:.82rem;color:#475569;margin-bottom:3px">Record at every ANC visit. Normal BP: 90/60 – 130/80 mmHg.</p>
+      <p style="font-size:.78rem;color:#0f766e;font-style:italic;margin-bottom:10px">Lembani pa ulendo uliwonse waku skelo. BP yabwino: 90/60 – 130/80 mmHg.</p>
+      <div class="bp-head"><div>Date</div><div>Wk</div><div>BP mmHg</div><div>Wt(kg)</div><div>Notes</div><div></div></div>
+      <div id="bpRows"></div>
+      <button class="btn btn-outline" style="margin-top:12px" onclick="addBPRow()">+ Add entry / Onjezani cholembedwa</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 BP Trend / Kuyenda kwa BP</div>
+      <p class="note" style="margin-bottom:8px">Updates automatically as you add entries. / Chimayendetsedwa lokha mukalembera.</p>
+      <canvas id="bpCanvas" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 BP Warning Guide / Malangizo a BP</div>
+      <table class="tbl">
+        <tr><th>Reading</th><th>Meaning / Tanthauzo</th><th>Action / Zochita</th></tr>
+        <tr><td>Below 90/60</td><td>Low BP / <em style="color:#0f766e">BP yotsika</em></td><td>Rest, drink water / <em style="color:#0f766e">Pumulani, imwani madzi</em></td></tr>
+        <tr><td>90–130/80</td><td>Normal / <em style="color:#0f766e">Yabwino</em></td><td>Continue care / <em style="color:#0f766e">Pitirizani chisamaliro</em></td></tr>
+        <tr><td>131–139/89</td><td>Borderline / <em style="color:#0f766e">Pafupi ndi ngozi</em></td><td>Monitor closely / <em style="color:#0f766e">Onani mwachidwi</em></td></tr>
+        <tr style="background:#fef2f2"><td><strong style="color:#dc2626">140/90+</strong></td><td><strong style="color:#dc2626">DANGER / NGOZI</strong></td><td><strong style="color:#dc2626">Hospital NOW / <em>Pitani kuchipatala TSOPANO</em></strong></td></tr>
+      </table>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+  renderBPTable();
+  drawBPGraph();
+}
+
+function renderBPTable(){
+  var c=document.getElementById('bpRows');
+  if(!c)return;
+  c.innerHTML=bpLog.map(function(b,i){
+    var hi=parseInt(b.systolic)>=140||parseInt(b.diastolic)>=90;
+    return `<div class="bp-row" style="${hi?'background:#fef2f2':''}">
+      <input type="date" value="${b.date||''}" onchange="bpLog[${i}].date=this.value;saveBP();drawBPGraph()">
+      <input type="number" value="${b.week||''}" placeholder="Wk" min="4" max="42" onchange="bpLog[${i}].week=this.value;saveBP()">
+      <input type="text" value="${b.systolic||''}/${b.diastolic||''}" placeholder="120/80" onchange="parseBP(${i},this.value)">
+      <input type="number" value="${b.weight||''}" placeholder="kg" step="0.1" onchange="bpLog[${i}].weight=this.value;saveBP();drawBPGraph()">
+      <input type="text" value="${b.notes||''}" placeholder="Notes" onchange="bpLog[${i}].notes=this.value;saveBP()">
+      <button class="bp-del" onclick="bpLog.splice(${i},1);saveBP();renderBP()">×</button>
+    </div>`;
+  }).join('');
+}
+window.parseBP=function(i,val){
+  var parts=val.split('/');
+  bpLog[i].systolic=parts[0]||'';
+  bpLog[i].diastolic=parts[1]||'';
+  saveBP();drawBPGraph();
+};
+function addBPRow(){
+  var today=new Date().toISOString().split('T')[0];
+  bpLog.push({date:today,week:getWeek()||'',systolic:'',diastolic:'',weight:'',notes:''});
+  saveBP();renderBP();
+}
+function drawBPGraph(){
+  var canvas=document.getElementById('bpCanvas');
+  if(!canvas)return;
+  var W2=canvas.offsetWidth||300,H=180;
+  canvas.width=W2;canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W2,H);
+  ctx.fillStyle='#f8fafc';ctx.fillRect(0,0,W2,H);
+
+  var data=bpLog.filter(function(b){return b.systolic;});
+  if(data.length<1){
+    ctx.fillStyle='#94a3b8';ctx.font='13px system-ui';ctx.textAlign='center';
+    ctx.fillText('Add BP entries to see trend',W2/2,H/2);return;
+  }
+  var pad={t:24,r:16,b:36,l:44};
+  var cw=W2-pad.l-pad.r,ch=H-pad.t-pad.b;
+  var syss=data.map(function(b){return parseInt(b.systolic)||0;});
+  var wts=data.map(function(b){return parseFloat(b.weight)||0;}).filter(function(v){return v>0;});
+  var yMin=80,yMax=180;
+  var labels=data.map(function(b,i){return b.week?'Wk'+b.week:(i+1)+'';});
+  var n=data.length;
+  var xStep=n>1?cw/(n-1):0;
+
+  /* grid */
+  [90,120,140].forEach(function(v){
+    var y=pad.t+ch-(((v-yMin)/(yMax-yMin))*ch);
+    ctx.strokeStyle=v>=140?'#fecaca':'#e2e8f0';
+    ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=v>=140?'#dc2626':'#94a3b8';ctx.font='10px system-ui';ctx.textAlign='right';
+    ctx.fillText(v,pad.l-4,y+4);
+  });
+
+  /* axes */
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+ch);ctx.lineTo(pad.l+cw,pad.t+ch);ctx.stroke();
+
+  /* systolic line */
+  ctx.strokeStyle='#1e3a5f';ctx.lineWidth=2.5;
+  var pts=[];
+  data.forEach(function(b,i){
+    var x=pad.l+i*xStep;
+    var sys=parseInt(b.systolic)||0;
+    if(!sys)return;
+    var y=pad.t+ch-(((Math.max(yMin,Math.min(yMax,sys))-yMin)/(yMax-yMin))*ch);
+    pts.push({x:x,y:y,v:sys});
+  });
+  if(pts.length>1){
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke();
+  }
+  pts.forEach(function(p){
+    var hi=p.v>=140;
+    ctx.fillStyle=hi?'#dc2626':'#1e3a5f';
+    ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#374151';ctx.font='bold 9px system-ui';ctx.textAlign='center';
+    ctx.fillText(p.v,p.x,p.y-8);
+  });
+
+  /* x labels */
+  labels.forEach(function(l,i){
+    var x=pad.l+i*xStep;
+    ctx.fillStyle='#64748b';ctx.font='9px system-ui';ctx.textAlign='center';
+    ctx.fillText(l,x,H-6);
+  });
+
+  /* title */
+  ctx.fillStyle='#1e3a5f';ctx.font='bold 11px system-ui';ctx.textAlign='left';
+  ctx.fillText('Systolic BP (mmHg)',pad.l,16);
+}
+
+/* ══════════════════════════════════
+   DANGER
+══════════════════════════════════ */
+function renderDanger(){
+  document.getElementById('app').innerHTML=`
+    <div class="card danger">
+      <div class="card-title" style="color:#dc2626">🚨 Go to hospital IMMEDIATELY for: / Pitani ku chipatala NTHAWI YOMWEYO ngati:</div>
+      <ul class="danger-list">
+        <li>Heavy vaginal bleeding<em>Kutaya magazi kwambiri kuchokera m\'mkati</em></li>
+        <li>Severe headache or blurred vision<em>Mutu waching\'alang\'ala kapena kuwona chidima</em></li>
+        <li>Dizziness / Chizumbazumba<em>Chizumbazumba</em></li>
+        <li>Baby not moving for 2+ hours<em>Mwana waleka kusuntha kwa maola awiri kapena kupitilira</em></li>
+        <li>Swelling of face, hands, or feet<em>Kutupa kwa nkhope, manja, kapena mapazi</em></li>
+        <li>Fever, fits, or difficulty breathing<em>Kutentha thupi, kunjenjemela, kapena kupuma movutika</em></li>
+        <li>Water breaking (any amount)<em>Mwaswa supa (ochepa kapena ochuluka)</em></li>
+        <li>Feeling very unwell or confused<em>Kumva wodwala kwambiri kapena wosokonezeka m\'maganizo</em></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">📞 Emergency Contacts / Nambala zadzidzidzi</div>
+      <table class="tbl">
+        <tr><td>Malawi Health Helpline</td><td><a href="tel:54747"><strong>54747</strong></a> (free / aulere)</td></tr>
+        <tr><td>Smart Clinics™ WhatsApp</td><td><a href="https://wa.me/265997493786"><strong>+265 997 493 786</strong></a></td></tr>
+        <tr><td>My hospital / Chipatala changa</td><td><input type="tel" placeholder="Add number" style="border:none;background:none;font-size:.85rem;padding:2px;width:100%"></td></tr>
+        <tr><td>My nurse / Wothandizira wanga</td><td><input type="tel" placeholder="Add number" style="border:none;background:none;font-size:.85rem;padding:2px;width:100%"></td></tr>
+        <tr><td>My transport / Mayendedwe anga</td><td><input type="tel" placeholder="Add number" style="border:none;background:none;font-size:.85rem;padding:2px;width:100%"></td></tr>
+      </table>
+    </div>
+    <button class="btn btn-outline" onclick="window.print()" style="margin-bottom:16px">🖨️ Print this page / Sindikizani tsamba ili</button>
+  `;
+}
+
+/* ══════════════════════════════════
+   INSIGHTS (AI)
+══════════════════════════════════ */
+function renderInsights(){
+  var w=getWeek();
+  var insights=[];
+
+  /* Week context */
+  if(!w){insights.push({type:'warn',text:'Set your LMP in Profile to get personalised insights.',ch:'Konzekani mbiri yanu ndi LMP kuti mulandire maganizo owenekera.'});}
+  else{
+    var tri=getTri(w);
+    insights.push({type:'ok',text:`Week ${w} of 40 · ${tri.en}. ${w<=13?'Focus on folic acid and rest.':w<=27?'Baby kicks soon. Stay active and attend ANC.':'Monitor BP and kicks. Prepare hospital bag (chikwama).'} `,ch:tri.ch});
+  }
+
+  /* BMI */
+  var bmi=calcBMI();
+  if(bmi){
+    var b=parseFloat(bmi);
+    if(b<18.5)insights.push({type:'warn',text:'BMI '+bmi+' — Underweight. Extra nutritional support needed.',ch:'Mungafunikile chithandizo cha chakudya chowonjezela. Kambiranikani ndi namwino wanu.'});
+    else if(b<25)insights.push({type:'ok',text:'BMI '+bmi+' — Normal weight. Good foundation for pregnancy.',ch:'BMI yanu ili m\'dera labwino. Pitirizani kudya bwino ndi kupita ku skelo.'});
+    else if(b<30)insights.push({type:'warn',text:'BMI '+bmi+' — Overweight. Monitor weight gain carefully.',ch:'Onani kulemera mwachidwi nthawi yoyembekezela. Kambiranikani ndi namwino wanu.'});
+    else insights.push({type:'alert',text:'BMI '+bmi+' — Obese. Higher risk pregnancy. Attend all ANC visits.',ch:'Mimba ya chiopsezo. Pitani ku skelo zonse. Namwino wanu akuonani mwachidwi.'});
+  }
+
+  /* BP */
+  if(bpLog.length>0){
+    var last=bpLog[bpLog.length-1];
+    var sys=parseInt(last.systolic),dia=parseInt(last.diastolic);
+    if(sys>=140||dia>=90)insights.push({type:'alert',text:'⚠️ HIGH BP: '+sys+'/'+dia+' mmHg. Visit clinic within 24 hours.',ch:'KUTHAMANGA KWA MAGAZI KWAPITA PAMWAMBA. Pitani ku chipatala mkati mwa maola 24.'});
+    else if(sys>0)insights.push({type:'ok',text:'BP '+sys+'/'+dia+' mmHg — within normal range.',ch:'Kuthamanga kwa magazi kuli bwino.'});
+  } else {insights.push({type:'warn',text:'No BP data recorded yet. Start logging at your next ANC visit.',ch:'Palibe zolemba za BP. Yambani kulemba pa ulendo wanu wotsatira wa ku skelo.'});}
+
+  /* Kicks */
+  if(w>=28){
+    if(kickLog.length>0){
+      var lk=kickLog[kickLog.length-1];
+      var total=(parseInt(lk.morning)||0)+(parseInt(lk.afternoon)||0)+(parseInt(lk.evening)||0);
+      if(total>0&&total<10)insights.push({type:'alert',text:'⚠️ Low kick count ('+total+') recorded. If less than 10 in 2 hours, go to hospital immediately.',ch:'Kugunda kochepa ('+total+'). Ngati kochepa kuposa 10 m\'maola 2, pitani ku chipatala nthawi yomweyo.'});
+      else if(total>=10)insights.push({type:'ok',text:'Kick count '+total+' — good fetal movement.',ch:'Kugunda kwabwino. Mwana akusuntha mwabwino.'});
+    } else {insights.push({type:'warn',text:'No kick counts recorded yet. Start from Week 28.',ch:'Palibe zolemba za kugunda. Yambani kuchokera Sabata 28.'});}
+  }
+
+  /* ANC reminder */
+  if(w>0){
+    var upcoming=[{wk:12,msg:'1st ANC due before week 12'},{wk:20,msg:'2nd ANC + anomaly scan at week 20 — do not miss!'},{wk:26,msg:'3rd ANC due at week 26 — tetanus injection'},{wk:28,msg:'4th ANC + growth scan at week 28'},{wk:34,msg:'5th ANC at week 34 — glucose screen'},{wk:36,msg:'6th ANC at week 36 — birth plan'},{wk:38,msg:'7th ANC at week 38 — final checks'},{wk:40,msg:'8th ANC at week 40 — due date assessment'}];
+    for(var i=0;i<upcoming.length;i++){
+      if(w<upcoming[i].wk&&upcoming[i].wk-w<=4){
+        insights.push({type:'warn',text:'Upcoming: '+upcoming[i].msg,ch:'Ulendo wotsatira wa ku skelo uyenera pafupi.'});
+        break;
+      }
+    }
+  }
+
+  var html=`<div class="card"><div class="card-title">✨ AI Clinical Insights / Maganizo a chipatala</div>`;
+  insights.forEach(function(ins){
+    html+=`<div class="insight ${ins.type||''}">${ins.text}<br><em style="font-size:.78rem;color:#0f766e">${ins.ch||''}</em></div>`;
+  });
+  html+=`<p class="note" style="margin-top:10px">Based on your data. Always consult your Nzamba (nurse/midwife). / Kutengera zolemba zanu. Nthawi zonse funsani namwino wanu.</p></div>`;
+  document.getElementById('app').innerHTML=html;
+}
+
+/* ══════════════════════════════════
+   GUIDELINES
+══════════════════════════════════ */
+function renderGuidelines(){
+  var links=[
+    {icon:'🏥',title:'Malawi Ministry of Health',sub:'health.gov.mw — National clinical guidelines, ANC protocols, maternal health policies',url:'https://www.health.gov.mw'},
+    {icon:'🩺',title:'Nurses & Midwives Council of Malawi (NMCM)',sub:'nmcm.org.mw — Registration, CPD resources, standards of practice, exam schedules',url:'https://nmcm.org.mw'},
+    {icon:'🎓',title:'Kamuzu University of Health Sciences',sub:'kuhes.ac.mw — Research, clinical education, updated health science guidelines',url:'https://www.kuhes.ac.mw'},
+    {icon:'🌍',title:'WHO ANC Guidelines 2016',sub:'Recommendations on antenatal care for a positive pregnancy experience — 8 contacts model',url:'https://www.who.int/publications/i/item/9789241549912'},
+    {icon:'🤱',title:'WHO Maternal Health News',sub:'Global standards for maternal care, danger signs, skilled birth attendance',url:'https://www.who.int/news/item/07-11-2016-new-guidelines-on-antenatal-care-for-a-positive-pregnancy-experience'},
+    {icon:'📋',title:'WHO ANC Full Document (IRIS)',sub:'iris.who.int — Complete downloadable WHO ANC recommendations PDF',url:'https://iris.who.int/handle/10665/250796'},
+  ];
+  var html=`
+    <div class="card">
+      <div class="card-title">📖 Clinical Guidelines & References</div>
+      <p style="font-size:.85rem;color:#475569;margin-bottom:12px">Smart Mama™ clinical content aligns with Malawi Ministry of Health guidelines and WHO maternal care standards.<br><em style="color:#0f766e;font-size:.8rem">Zolemba za Smart Mama™ zimagwirizana ndi malangizo a Ministry of Health ya Malawi ndi WHO.</em></p>
+      ${links.map(function(l){return `<a class="gl-link" href="${l.url}" target="_blank"><div class="gl-icon">${l.icon}</div><div><div class="gl-title">${l.title}</div><div class="gl-sub">${l.sub}</div></div></a>`;}).join('')}
+    </div>
+    <div class="card green">
+      <div class="card-title">✅ Key clinical standards in this app</div>
+      <p style="font-size:.85rem;line-height:1.85">
+        ✔ 8-visit ANC schedule — Malawi MoH standard<br>
+        ✔ Danger signs list — WHO & MoH Malawi<br>
+        ✔ Kick counting — 10 in 2 hours from week 28<br>
+        ✔ BP thresholds — WHO hypertension in pregnancy<br>
+        ✔ Fetal development — standard obstetric reference<br>
+        ✔ Tetanus, iron, folic acid — Malawi EHP guidelines
+      </p>
+      <p style="font-size:.8rem;color:#166534;margin-top:10px;font-style:italic">Yapangidwa ndi Pempho Charles Shumba — Namwino wovomelezeka ndi NMC Malawi.</p>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+}
+
+/* ══════════════════════════════════
+   NUTRITION TRACKER
+══════════════════════════════════ */
+function renderNutrition(){
+  var nutLog=[];
+  try{var n=localStorage.getItem('smNut');if(n)nutLog=JSON.parse(n);}catch(e){}
+  function saveNut(){localStorage.setItem('smNut',JSON.stringify(nutLog));}
+
+  var html=`
+    <div class="card">
+      <div class="card-title">🍽️ Nutrition Tracker / Ndende ya Zakudya</div>
+      <p style="font-size:.85rem;color:#475569;margin-bottom:4px">Track what you eat each day. Good nutrition keeps you and baby healthy.</p>
+      <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-bottom:12px">Onetsani zimene mudya tsiku lililonse. Zakudya zabwino zimakusunga inu ndi mwana wanu muli ndi thanzi.</p>
+      <div id="nutLog"></div>
+      <button class="btn btn-outline" style="margin-top:12px" onclick="addNutRow()">+ Add today's meals / Onjezani zakudya za lero</button>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">🇲🇼 Malawian Pregnancy Superfoods</div>
+      <table class="tbl">
+        <tr><th>Food / Chakudya</th><th>Benefit / Thandizo</th><th>Chichewa tip</th></tr>
+        <tr><td>Nsima + beans / nyemba</td><td>Energy + protein</td><td>Dyani nsima ndi nyemba tsiku lililonse</td></tr>
+        <tr><td>Bonongwe / rape / chisoso</td><td>Iron + folate</td><td>Masamba obiriwira ndi abwino kwambiri</td></tr>
+        <tr><td>Chambo / usipa / sardine</td><td>Omega-3, DHA</td><td>Nsomba kawiri pa sabata</td></tr>
+        <tr><td>Eggs / mazira</td><td>Protein + vitamins</td><td>Mazira awiri tsiku lililonse</td></tr>
+        <tr><td>Mango / pawpaw / orange</td><td>Vitamin C</td><td>Zipatso tsiku lililonse</td></tr>
+        <tr><td>Milk / mkaka / soya</td><td>Calcium</td><td>Mkaka kapena soya tsiku lililonse</td></tr>
+        <tr><td>Groundnuts / nzama</td><td>Protein + iron</td><td>Nzama ndi zakudya zabwino</td></tr>
+        <tr><td>Sweet potato / mbatata</td><td>Vitamin A + energy</td><td>Mbatata ndi chakudya chabwino</td></tr>
+        <tr><td>Water / madzi</td><td>Hydration (8+ glasses)</td><td>Mwani madzi makapu 8 tsiku lililonse</td></tr>
+      </table>
+    </div>
+
+    <div class="card amber">
+      <div class="card-title">🚫 Foods to Avoid / Zakudya Zopeweka</div>
+      <table class="tbl">
+        <tr><th>Avoid / Pewani</th><th>Why / Chifukwa</th><th>Chichewa</th></tr>
+        <tr><td>Alcohol (mowa, kachasu)</td><td>Harms baby's development</td><td>Mowa umakhudzana ndi kukula kwa mwana</td></tr>
+        <tr><td>Raw meat or fish</td><td>Risk of infection</td><td>Nyama kapena nsomba zaziwa zaopsa</td></tr>
+        <tr><td>Undercooked eggs</td><td>Salmonella risk</td><td>Mazira osaphikidwa bwino ndi oopsa</td></tr>
+        <tr><td>Too much salt</td><td>Raises blood pressure</td><td>Mchere wochuluka umakweza kuthamanga kwa magazi</td></tr>
+        <tr><td>Too much caffeine</td><td>Over 200mg/day is harmful</td><td>Tii kapena khofi yochuluka ndiyoipa</td></tr>
+        <tr><td>Herbal medicines / mankhwala achizikiti</td><td>Can harm baby</td><td>Funsani namwino asanayambe</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💧 Daily Water Tracker / Kuwerenga Madzi</div>
+      <p style="font-size:.85rem;margin-bottom:12px">Tap each glass to track your daily water intake. Aim for 8 glasses.</p>
+      <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-bottom:12px">Dotchani makapu kuti muwerenge madzi anu. Yesani makapu 8 tsiku lililonse.</p>
+      <div id="waterGlasses" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+      <p id="waterCount" style="text-align:center;font-weight:700;color:#1e3a5f;font-size:.9rem"></p>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+
+  /* Render nut log */
+  function renderNutLog(){
+    var c=document.getElementById('nutLog');
+    if(!c)return;
+    if(nutLog.length===0){c.innerHTML='<p style="font-size:.85rem;color:#94a3b8;text-align:center;padding:10px">No entries yet. Add your first day below.</p>';return;}
+    c.innerHTML=nutLog.map(function(e,i){
+      return `<div style="border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:.85rem;color:#1e3a5f">${e.date||'No date'}</strong>
+          <button onclick="nutLog.splice(${i},1);saveNut();renderNutrition()" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:.85rem">Remove</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.8rem">
+          <div><span style="color:#64748b">🌅 Breakfast:</span><br>${e.breakfast||'—'}</div>
+          <div><span style="color:#64748b">☀️ Lunch:</span><br>${e.lunch||'—'}</div>
+          <div><span style="color:#64748b">🌙 Supper:</span><br>${e.supper||'—'}</div>
+          <div><span style="color:#64748b">🍎 Fruits/Veg:</span><br>${e.fruits||'—'}</div>
+          <div><span style="color:#64748b">💧 Water:</span><br>${e.water||'—'} glasses</div>
+          <div><span style="color:#64748b">💊 Vitamins:</span><br>${e.vitamins||'—'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  renderNutLog();
+
+  /* Add nut row */
+  window.addNutRow=function(){
+    var today=new Date().toISOString().split('T')[0];
+    var entry={
+      date:prompt('Date (YYYY-MM-DD) / Tsiku:',today)||today,
+      breakfast:prompt('Breakfast / Chakudya chammawa:')||'',
+      lunch:prompt('Lunch / Chakumidzi:')||'',
+      supper:prompt('Supper / Chakudya chausiku:')||'',
+      fruits:prompt('Fruits & vegetables / Zipatso ndi masamba:')||'',
+      water:prompt('Glasses of water / Makapu a madzi (number):')||'0',
+      vitamins:prompt('Vitamins taken? (Yes/No) / Mankhwala ataliyidwa? (Inde/Ayi):')||''
+    };
+    nutLog.unshift(entry);
+    saveNut();
+    renderNutrition();
+  };
+
+  /* Water tracker */
+  var waterKey='smWater_'+new Date().toISOString().split('T')[0];
+  var waterCount=0;
+  try{waterCount=parseInt(localStorage.getItem(waterKey)||'0');}catch(e){}
+  var wg=document.getElementById('waterGlasses');
+  var wc=document.getElementById('waterCount');
+  if(wg){
+    for(var i=0;i<8;i++){
+      (function(idx){
+        var btn=document.createElement('button');
+        btn.textContent='💧';
+        btn.style.cssText='font-size:1.8rem;background:none;border:2px solid '+(idx<waterCount?'#1e3a5f':'#e2e8f0')+';border-radius:50%;width:46px;height:46px;cursor:pointer;line-height:1';
+        btn.onclick=function(){
+          waterCount=idx<waterCount?idx:idx+1;
+          localStorage.setItem(waterKey,waterCount);
+          renderNutrition();
+        };
+        wg.appendChild(btn);
+      })(i);
+    }
+    if(wc)wc.textContent=waterCount+' of 8 glasses today / Makapu '+waterCount+' mwa 8 lero';
+  }
+}
+
+/* ══════════════════════════════════
+   ABOUT THE DEVELOPER
+══════════════════════════════════ */
+function renderAbout(){
+  document.getElementById('app').innerHTML=`
+    <div class="week-hero" style="text-align:left">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0">👨‍⚕️</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:700;color:white">Pempho Charles Shumba</div>
+          <div style="font-size:.78rem;opacity:.85;margin-top:2px">Certified Nurse Midwife Technician</div>
+          <div style="font-size:.75rem;opacity:.75">Founder, Smart Mama™ & Smart Clinics™</div>
+        </div>
+      </div>
+      <div style="font-size:.82rem;opacity:.85;line-height:1.65">Kasungu, Malawi · Registered with the Nurses & Midwives Council of Malawi</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📖 My Story / Nkhani Yanga</div>
+      <p style="font-size:.9rem;line-height:1.75">
+        I am a Certified Nurse Midwife Technician based in Kasungu, Malawi. I built Smart Mama™ after years of working at the frontline of maternal care.
+      </p>
+      <p style="font-size:.9rem;line-height:1.75;margin-top:10px">
+        Every day in the clinic, I saw the same questions from pregnant mothers: <em>"Is my baby growing normally?"</em> <em>"When is my next ANC visit?"</em> <em>"What if I see a danger sign?"</em>
+      </p>
+      <p style="font-size:.9rem;line-height:1.75;margin-top:10px">
+        Most pregnancy apps are built for women in London or New York. They don't speak Chichewa. They don't follow Malawi's 8-visit ANC schedule. They don't include Malawian foods.
+      </p>
+      <p style="font-size:.9rem;line-height:1.75;margin-top:10px">
+        So I built Smart Mama™ — a pregnancy tracker designed specifically for every Malawian mother. Bilingual. Clinically grounded. Locally relevant.
+      </p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:10px;line-height:1.6">
+        Ndinayambanso Smart Mama™ pambuyo pa zaka zambiri m'chipatala. Ndinaona amayi ambiri omwe amafuna chithandizo \u2014 m'Chichewa, pa zipatso za Malawi, pa njira ya skelo. Ndipo ndapanga chilichonse chomwe chimafunikira.
+      </p>
+    </div>
+
+    <div class="card green">
+      <div class="card-title">🏥 Credentials / Mbiri ya Ntchito</div>
+      <table class="tbl">
+        <tr><td>Qualification</td><td>Diploma in Nursing and Midwifery — St. Joseph's College of Health Sciences</td></tr>
+        <tr><td>Registration</td><td>Nurses & Midwives Council of Malawi (NMCM)</td></tr>
+        <tr><td>Specialisation</td><td>Nurse Midwife Technician — maternal and newborn care</td></tr>
+        <tr><td>Experience</td><td>Years of frontline maternal care across Malawi</td></tr>
+        <tr><td>Mission</td><td>Digital health innovation for African mothers</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🚀 Smart Clinics™ Vision</div>
+      <p style="font-size:.9rem;line-height:1.75">Smart Clinics™ is building a digital health ecosystem for Malawi and Africa — combining clinical expertise with technology to make quality healthcare information accessible to every mother, in her language, on her phone.</p>
+      <p style="font-size:.82rem;color:#0f766e;font-style:italic;margin-top:8px;line-height:1.6">Smart Clinics™ ikupanga njira ya zaumoyo wadigitala ku Malawi ndi Africa \u2014 kuchonganitsa luso la chipatala ndi tekinoloji kuti chisamaliro chabwino chifike kwa amayi onse.</p>
+    </div>
+
+    <div class="card teal">
+      <div class="card-title">📞 Contact / Lankhulani Nafe</div>
+      <table class="tbl">
+        <tr><td>📱 WhatsApp</td><td><a href="https://wa.me/265997493786" style="color:#0f766e;font-weight:700">+265 997 493 786</a></td></tr>
+        <tr><td>📍 Location</td><td>Kasungu, Malawi</td></tr>
+        <tr><td>🌐 Facebook</td><td><a href="https://www.facebook.com/profile.php?id=61576512052149" target="_blank" style="color:#0f766e">Smart Clinics™ Page</a></td></tr>
+      </table>
+      <a href="https://wa.me/265997493786?text=Hi Pempho, I have a question about Smart Mama" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none;margin-top:14px">💬 Message Pempho directly / Lemba kwa Pempho</a>
+    </div>
+
+    <div class="affirm">
+      <p>"Guided by love. Grounded in science."</p>
+      <small>Woongozedwa ndi chikondi. Wakhazikitsidwa pa sayansi.</small>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════
+   HELP / HOW TO NAVIGATE
+══════════════════════════════════ */
+function renderHelp(){
+  var steps=[
+    {icon:'👤',tab:'Profile',title:'Start here — set up your profile',en:'Enter your name, LMP date (last period), height, and pre-pregnancy weight. The app calculates your week and due date automatically.',ch:'Lowetsani dzina lanu, tsiku la mwezi womaliza (LMP), kutalika, ndi kulemera isanakhale mimba. App imawerengera sabata yanu ndi tsiku lobadwa lokha.',quick:'Tap Profile → fill in your LMP date → tap Save'},
+    {icon:'🏠',tab:'Home',title:'Your dashboard',en:'See your current week, days to due date, progress bar, baby size, and a clinical insight based on your data. If your BP is high, an alert appears here automatically.',ch:'Onani sabata yanu, masiku mpaka tsiku lobadwa, kukula kwa mwana, ndi maganizo a chipatala. Ngati BP yanu ili pamwamba, chichitiko chimawonekera pano.',quick:'Home shows your live pregnancy summary'},
+    {icon:'📅',tab:'My Week',title:'Weekly pregnancy plan',en:'Tap My Week to see baby development, your body changes, nutrition tips, and action items for this exact week \u2014 all in English and Chichewa. Use Previous/Next to browse other weeks.',ch:'Dotchani My Week kuti muwone kukula kwa mwana, kusintha kwa thupi lanu, matolamatolero a zakudya, ndi zochita sabata ino \u2014 mu Chingerezi ndi Chichewa.',quick:'Tap My Week → read baby + body info → use ← → to navigate weeks'},
+    {icon:'🏥',tab:'ANC',title:'ANC visit schedule',en:'See all 8 ANC visits with what happens at each one, in English and Chichewa. Also shows what to bring to every visit.',ch:'Onani ulendo wonse 8 wa ku skelo ndi zimachitika pa ulendo uliwonse, mu Chingerezi ndi Chichewa.',quick:'Tap ANC → see all 8 visits and what to bring'},
+    {icon:'👟',tab:'Kicks',title:'Daily kick counter',en:'Use from Week 28. Tap + Add row, enter the date, then record the time you feel 10 movements for morning, afternoon, and evening sessions. If you cannot feel 10 movements in 2 hours, go to hospital immediately.',ch:'Gwiritsani ntchito kuchokera Sabata 28. Dotchani + Add row, lowetsani tsiku, kenako lembanichi nthawi imene mwamva manyazo 10 mmawa, masana, ndi madzulo.',quick:'Week 28+ → Tap Kicks → add rows daily → seek help if <10 in 2hrs'},
+    {icon:'📊',tab:'BP Log',title:'Blood pressure & weight log',en:'Record your BP and weight at every ANC visit. The graph updates automatically as you add entries. BMI is calculated from your profile data. Red entries mean BP is too high \u2014 visit clinic.',ch:'Lembani BP ndi kulemera kwanu pa ulendo uliwonse wa ku skelo. Chithunzi chimayendetsedwa lokha mukalembera. Cholembedwa chofiwira ndi cholemekezera kupita ku chipatala.',quick:'Tap BP Log → + Add entry → enter date, week, and BP reading'},
+    {icon:'🍽️',tab:'Nutrition',title:'Nutrition tracker',en:'Log your daily meals and water intake. See Malawian pregnancy superfoods and foods to avoid. The water tracker resets every day.',ch:'Lembanichi zakudya zanu za tsiku lililonse ndi madzi. Onani zakudya zabwino pa mimba mu Malawi ndi zimene mupeweke. Kuwerenga madzi kumayambikanso tsiku lililonse.',quick:'Tap Nutrition → + Add today\'s meals → tap water glasses to track hydration'},
+    {icon:'🚨',tab:'Danger',title:'Danger signs & emergency contacts',en:'See all 8 danger signs in English and Chichewa. Add your hospital, nurse, and transport numbers here so they are always ready. Tap 54747 to call the free health helpline.',ch:'Onani zizindikiro 8 zowopsa mu Chingerezi ndi Chichewa. Onjezani nambala ya chipatala, wothandizira, ndi mayendedwe anu kuno kuti nthawi zonse zikhale zokonzeka.',quick:'Tap Danger → save your emergency contacts → know the 8 danger signs'},
+    {icon:'✨',tab:'Insights',title:'AI clinical insights',en:'The app analyses your profile, BMI, BP log, kick counts, and week to give you personalised clinical alerts. Check this tab regularly.',ch:'App imawunika mbiri yanu, BMI, BP, kuwerenga kugunda, ndi sabata yanu kupereka maganizo owenekera a chipatala. Onani tab iyi mwachipiripa.',quick:'Tap Insights → see your personalised health alerts'},
+    {icon:'📖',tab:'Guidelines',title:'Clinical references',en:'Links to the Malawi Ministry of Health, NMCM, Kamuzu University, and WHO guidelines. All verified and working.',ch:'Maulalo ku Ministry of Health ya Malawi, NMCM, Kamuzu University, ndi malangizo a WHO. Onse overifirika ndikugwira ntchito.',quick:'Tap Guidelines → tap any link to visit official source'},
+  ];
+
+  var html=`
+    <div class="card">
+      <div class="card-title">❓ How to Use Smart Mama™ / Mmene Mugwiritsira Ntchito</div>
+      <p style="font-size:.88rem;color:#475569;margin-bottom:4px">Follow these steps to get the most from your tracker.</p>
+      <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-bottom:14px">Tsatirani njira izi kuti mulandire chilichonse chochokera ku ndende yanu.</p>
+    </div>
+  `;
+
+  steps.forEach(function(s,i){
+    html+=`<div class="card" style="padding-bottom:14px">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="width:40px;height:40px;border-radius:12px;background:#e8edf5;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${s.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">Tab ${i+1} · ${s.tab}</div>
+          <div style="font-size:.92rem;font-weight:700;color:#1e3a5f;margin-bottom:6px">${s.title}</div>
+          <p style="font-size:.85rem;line-height:1.65;color:#374151">${s.en}</p>
+          <p style="font-size:.78rem;line-height:1.55;color:#0f766e;font-style:italic;margin-top:5px">${s.ch}</p>
+          <div style="background:#f1f5f9;border-radius:8px;padding:7px 10px;margin-top:8px;font-size:.75rem;color:#475569">
+            <strong style="color:#1e3a5f">Quick tip:</strong> ${s.quick}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html+=`
+    <div class="card danger">
+      <div class="card-title" style="color:#dc2626">🚨 Emergency — Always remember</div>
+      <p style="font-size:.9rem;color:#7f1d1d;line-height:1.65">If you see any danger sign, do not use this app — go to hospital immediately. This app is a guide, not a replacement for medical care.</p>
+      <p style="font-size:.82rem;color:#991b1b;font-style:italic;margin-top:6px">Ngati muwona chizindikiro china chowopsa, musagwiritse ntchito app iyi — pitani ku chipatala nthawi yomweyo. App iyi ndi malangizo, osati chipata cha chipatala.</p>
+      <a href="tel:54747" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none;margin-top:12px">📞 Emergency: 54747 (free / aulere)</a>
+    </div>
+
+    <div class="card teal">
+      <div class="card-title">💬 Need help? / Mukufuna thandizo?</div>
+      <p style="font-size:.88rem">Contact Smart Clinics™ directly on WhatsApp for any questions about your pregnancy or the app.</p>
+      <p style="font-size:.8rem;color:#0f766e;font-style:italic;margin-top:4px">Lankhulani ndi Smart Clinics™ pa WhatsApp kwa mafunso alionse okhudza mimba yanu kapena app iyi.</p>
+      <a href="https://wa.me/265997493786?text=Hi, I need help with Smart Mama" class="btn btn-wa" style="display:block;text-align:center;text-decoration:none;margin-top:12px">💬 WhatsApp Smart Clinics™ · +265 997 493 786</a>
+    </div>
+  `;
+  document.getElementById('app').innerHTML=html;
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+switchTab('home');
+</script>
+</body>
+</html>
